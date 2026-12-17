@@ -3,8 +3,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/compressin/' : '/',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/compressin/' : '/',
   plugins: [
     react(),
     VitePWA({
@@ -21,13 +21,14 @@ export default defineConfig(({ command }) => ({
       },
       workbox: {
         // Semua file app (termasuk worker & wasm PDF) disimpan saat pertama dibuka, jadi tetap jalan offline.
-        globPatterns: ['**/*.{js,mjs,css,html,svg,wasm,tflite,pfb,ttf,icc}'],
-        // shortcut: mesin AI MediaPipe (15 MB) tidak ikut disimpan di awal; disimpan saat Hapus latar pertama dipakai.
-        globIgnores: ['**/vendor/mediapipe/**'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,wasm,pfb,ttf,icc}'],
+        // shortcut: mesin AI (ONNX Runtime 15 MB + model MODNet 6,6 MB) tidak ikut disimpan di awal;
+        // disimpan saat Hapus latar pertama kali dipakai, setelah itu bisa offline.
+        globIgnores: ['**/ort-wasm*.wasm', '**/models/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.includes('/vendor/mediapipe/'),
+            urlPattern: ({ url }) => url.pathname.includes('/ort-wasm') || url.pathname.includes('/models/'),
             handler: 'CacheFirst',
             options: { cacheName: 'mesin-ai' },
           },
@@ -37,6 +38,8 @@ export default defineConfig(({ command }) => ({
   ],
   // pdf.js memang ±1 MB; dimuat hanya saat alat PDF dibuka.
   build: { chunkSizeWarningLimit: 1100 },
+  // ONNX Runtime mencari file wasm-nya relatif ke dirinya; jangan dibundel ulang saat dev.
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: { environment: 'node' },
 }))

@@ -14,7 +14,7 @@ import { thumbKey, usePdfSources } from '@/hooks/usePdfSources'
 import { pdfToImages } from '@/lib/pdfOps'
 import { baseName } from '@/lib/format'
 import { makeZip } from '@/lib/zip'
-import { downloadBlob } from '@/lib/download'
+import { downloadBlob, outName } from '@/lib/download'
 
 export default function PdfToImages() {
   const { sources, urls, add } = usePdfSources('first')
@@ -43,7 +43,7 @@ export default function PdfToImages() {
       const out =
         jpgs.length === 1
           ? { blob: new Blob([jpgs[0] as BlobPart], { type: 'image/jpeg' }), name: `${base}.jpg` }
-          : { blob: makeZip(jpgs.map((data, i) => ({ name: `${base}-hal-${String(i + 1).padStart(2, '0')}.jpg`, data }))), name: `${base}-jpg.zip` }
+          : { blob: makeZip(jpgs.map((data, i) => ({ name: outName(`${base}-hal-${String(i + 1).padStart(2, '0')}.jpg`), data }))), name: `${base}-jpg.zip` }
       setSaved(out)
       downloadBlob(out.blob, out.name)
     })

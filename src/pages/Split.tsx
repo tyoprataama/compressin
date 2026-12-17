@@ -16,7 +16,7 @@ import { assemble, formatRanges, parseRanges } from '@/lib/pdfOps'
 import { baseName } from '@/lib/format'
 import { pdfBlob } from '@/lib/pdf'
 import { makeZip } from '@/lib/zip'
-import { downloadBlob } from '@/lib/download'
+import { downloadBlob, outName } from '@/lib/download'
 import { cn } from '@/lib/utils'
 
 export default function Split() {
@@ -58,7 +58,7 @@ export default function Split() {
       for (const [k, index] of selected.entries()) {
         signal.throwIfAborted()
         progress({ text: `Memisah halaman ${index + 1}…`, percent: (k / selected.length) * 95 })
-        files.push({ name: `${base}-hal-${index + 1}.pdf`, data: await assemble([src.lib], [{ src: 0, index, rotate: 0 }]) })
+        files.push({ name: outName(`${base}-hal-${index + 1}.pdf`), data: await assemble([src.lib], [{ src: 0, index, rotate: 0 }]) })
       }
       const blob = files.length === 1 ? pdfBlob(files[0].data) : makeZip(files)
       const name = files.length === 1 ? files[0].name : `${base}-terpisah.zip`

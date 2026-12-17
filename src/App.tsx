@@ -13,6 +13,7 @@ const Organize = lazy(() => import('@/pages/Organize'))
 const ImagesToPdf = lazy(() => import('@/pages/ImagesToPdf'))
 const PdfToImages = lazy(() => import('@/pages/PdfToImages'))
 const Sign = lazy(() => import('@/pages/Sign'))
+const PasFoto = lazy(() => import('@/pages/PasFoto'))
 
 const pages: Record<string, ReactNode> = {
   '/kompres': <Compress />,
@@ -23,6 +24,7 @@ const pages: Record<string, ReactNode> = {
   '/jpg-ke-pdf': <ImagesToPdf />,
   '/pdf-ke-jpg': <PdfToImages />,
   '/tanda-tangan': <Sign />,
+  '/pas-foto': <PasFoto />,
 }
 
 export default function App() {
