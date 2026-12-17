@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Upload } from 'lucide-react'
+import { Plus, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { MAX_FILE_BYTES, MSG } from '@/lib/errors'
@@ -27,20 +27,46 @@ export function fileKind(f: File): string {
   return Object.keys(EXT).find((m) => EXT[m].includes(ext)) ?? ''
 }
 
+/** Periksa jenis & ukuran file sebelum diproses; galat ditampilkan, bukan dilempar. */
+function takeFiles(list: FileList | null, { accept, hint, multiple, onFiles, onError }: Omit<Props, 'compact'>) {
+  const files = Array.from(list ?? [])
+  if (!files.length) return
+  const bad = files.find((f) => !accept.includes(fileKind(f)))
+  if (bad) return onError(`“${bad.name}” bukan jenis file yang didukung. ${hint}.`)
+  if (files.some((f) => f.size > MAX_FILE_BYTES)) return onError(MSG.tooBig)
+  if (files.some((f) => f.size === 0)) return onError('File kosong atau rusak.')
+  onFiles(multiple ? files : files.slice(0, 1))
+}
+
+/** Tombol kecil untuk menambah file (mis. di bilah alat). */
+export function PickButton({ label, ...props }: Omit<Props, 'compact'> & { label: string }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
+        <Plus />
+        {label}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple={props.multiple}
+        accept={props.accept.join(',')}
+        onChange={(e) => {
+          takeFiles(e.target.files, props)
+          e.target.value = ''
+        }}
+      />
+    </>
+  )
+}
+
 export function FileDrop({ accept, hint, multiple, onFiles, onError, compact }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
 
-  const take = (list: FileList | null) => {
-    const files = Array.from(list ?? [])
-    if (!files.length) return
-    const bad = files.find((f) => !accept.includes(fileKind(f)))
-    if (bad) return onError(`“${bad.name}” bukan jenis file yang didukung. ${hint}.`)
-    const huge = files.find((f) => f.size > MAX_FILE_BYTES)
-    if (huge) return onError(MSG.tooBig)
-    if (files.some((f) => f.size === 0)) return onError('File kosong atau rusak.')
-    onFiles(multiple ? files : files.slice(0, 1))
-  }
+  const take = (list: FileList | null) => takeFiles(list, { accept, hint, multiple, onFiles, onError })
 
   return (
     <div
@@ -68,7 +94,7 @@ export function FileDrop({ accept, hint, multiple, onFiles, onError, compact }: 
       <b className="text-sm">Tarik file ke sini</b>
       <span className="text-xs text-muted-foreground">atau</span>
       <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-        {multiple ? 'Pilih file' : 'Pilih file'}
+        Pilih file
       </Button>
       <span className="text-xs text-muted-foreground">{hint}</span>
       <input

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { HashRouter, Route, Routes } from 'react-router'
 import { Layout } from '@/components/Layout'
 import Home from '@/pages/Home'
@@ -6,8 +6,23 @@ import Soon from '@/pages/Soon'
 import { TOOLS } from '@/tools'
 
 // Tiap alat dimuat terpisah supaya halaman utama tetap ringan.
-const pages: Record<string, React.LazyExoticComponent<() => JSX.Element>> = {
-  '/kompres': lazy(() => import('@/pages/Compress')),
+const Compress = lazy(() => import('@/pages/Compress'))
+const Merge = lazy(() => import('@/pages/Merge'))
+const Split = lazy(() => import('@/pages/Split'))
+const Organize = lazy(() => import('@/pages/Organize'))
+const ImagesToPdf = lazy(() => import('@/pages/ImagesToPdf'))
+const PdfToImages = lazy(() => import('@/pages/PdfToImages'))
+const Sign = lazy(() => import('@/pages/Sign'))
+
+const pages: Record<string, ReactNode> = {
+  '/kompres': <Compress />,
+  '/gabung': <Merge />,
+  '/pisah': <Split />,
+  '/susun': <Organize key="susun" mode="susun" />,
+  '/putar': <Organize key="putar" mode="putar" />,
+  '/jpg-ke-pdf': <ImagesToPdf />,
+  '/pdf-ke-jpg': <PdfToImages />,
+  '/tanda-tangan': <Sign />,
 }
 
 export default function App() {
@@ -16,24 +31,13 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
-          {TOOLS.map((t) => {
-            const Page = pages[t.path]
-            return (
-              <Route
-                key={t.path}
-                path={t.path}
-                element={
-                  Page ? (
-                    <Suspense fallback={<p className="text-sm text-muted-foreground">Memuat…</p>}>
-                      <Page />
-                    </Suspense>
-                  ) : (
-                    <Soon path={t.path} />
-                  )
-                }
-              />
-            )
-          })}
+          {TOOLS.map((t) => (
+            <Route
+              key={t.path}
+              path={t.path}
+              element={<Suspense fallback={<p className="text-sm text-muted-foreground">Memuat…</p>}>{pages[t.path] ?? <Soon path={t.path} />}</Suspense>}
+            />
+          ))}
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>
