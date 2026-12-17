@@ -1,0 +1,7 @@
+node_modules
+dist
+.env*
+mockups/
+public/vendor/
+*.tsbuildinfo
+.DS_Store
